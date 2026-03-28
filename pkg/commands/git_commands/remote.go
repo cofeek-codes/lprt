@@ -26,6 +26,14 @@ func (self *RemoteCommands) AddRemote(name string, url string) error {
 	return self.cmd.New(cmdArgs).Run()
 }
 
+func (self *RemoteCommands) AddPushRemote(name string, url string) error {
+	cmdArgs := NewGitCmd("remote").
+		Arg("set-url", "--push", "--add", name, url).
+		ToArgv()
+
+	return self.cmd.New(cmdArgs).Run()
+}
+
 func (self *RemoteCommands) RemoveRemote(name string) error {
 	cmdArgs := NewGitCmd("remote").
 		Arg("remove", name).

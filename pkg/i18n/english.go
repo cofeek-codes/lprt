@@ -536,6 +536,9 @@ type TranslationSet struct {
 	NewRemote                             string
 	NewRemoteName                         string
 	NewRemoteUrl                          string
+	NewPushRemote                         string
+	NewPushRemoteName                     string
+	NewPushRemoteUrl                      string
 	AddForkRemote                         string
 	AddForkRemoteUsername                 string
 	AddForkRemoteTooltip                  string
@@ -1041,6 +1044,7 @@ type Actions struct {
 	DeleteRemoteBranch               string
 	SetBranchUpstream                string
 	AddRemote                        string
+	AddPushRemote                    string
 	AddForkRemote                    string
 	RemoveRemote                     string
 	UpdateRemote                     string
@@ -1652,8 +1656,11 @@ func EnglishTranslationSet() *TranslationSet {
 		EnterUpstream:                        `Enter upstream as '<remote> <branchname>'`,
 		InvalidUpstream:                      "Invalid upstream. Must be in the format '<remote> <branchname>'",
 		NewRemote:                            `New remote`,
+		NewPushRemote:                        "New push remote",
 		NewRemoteName:                        `New remote name:`,
 		NewRemoteUrl:                         `New remote url:`,
+		NewPushRemoteName:                    `New push remote name:`,
+		NewPushRemoteUrl:                     `New push remote url:`,
 		AddForkRemoteUsername:                `Fork owner (username/org). Use username:branch to check out a branch`,
 		AddForkRemote:                        `Add fork remote`,
 		AddForkRemoteTooltip:                 `Quickly add a fork remote by replacing the owner in the origin URL and optionally check out a branch from new remote.`,
@@ -2118,6 +2125,7 @@ func EnglishTranslationSet() *TranslationSet {
 			DeleteRemoteBranch:               "Delete remote branch",
 			SetBranchUpstream:                "Set branch upstream",
 			AddRemote:                        "Add remote",
+			AddPushRemote:                    "Add push remote",
 			AddForkRemote:                    "Add fork remote",
 			RemoveRemote:                     "Remove remote",
 			UpdateRemote:                     "Update remote",

@@ -58,6 +58,12 @@ func (self *RemotesController) GetKeybindings(opts types.KeybindingsOpts) []*typ
 			DisplayOnScreen: true,
 		},
 		{
+			Key:             opts.GetKey(opts.Config.Universal.Push),
+			Handler:         self.addPush,
+			Description:     self.c.Tr.NewPushRemote,
+			DisplayOnScreen: true,
+		},
+		{
 			Key:               opts.GetKey(opts.Config.Universal.Remove),
 			Handler:           self.withItem(self.remove),
 			GetDisabledReason: self.require(self.singleItemSelected()),
@@ -171,6 +177,33 @@ func (self *RemotesController) addAndCheckoutRemote(remoteName string, remoteUrl
 	return self.fetchAndCheckout(self.c.Contexts().Remotes.GetSelected(), branchToCheckout)
 }
 
+// Adds a new push remote, refreshes and then fetches it
+func (self *RemotesController) addPushRemote(pushRemoteName string, pushRemoteUrl string, branchToCheckout string) error {
+	err := self.c.Git().Remote.AddPushRemote(pushRemoteName, pushRemoteUrl)
+	if err != nil {
+		return err
+	}
+
+	// Do a sync refresh of the remotes so that we can select
+	// the new one. Loading remotes is not expensive, so we can
+	// afford it.
+	self.c.Refresh(types.RefreshOptions{
+		Scope: []types.RefreshableView{types.REMOTES},
+		Mode:  types.SYNC,
+	})
+
+	// Select the remote
+	for idx, remote := range self.c.Model().Remotes {
+		if remote.Name == pushRemoteName {
+			self.c.Contexts().Remotes.SetSelection(idx)
+			break
+		}
+	}
+
+	// Fetch the remote
+	return self.fetchAndCheckout(self.c.Contexts().Remotes.GetSelected(), branchToCheckout)
+}
+
 // Ensures the fork remote exists (matching the given URL).
 // If it exists and matches, it’s selected and fetched; otherwise, it’s created and then fetched and checked out.
 // If it does exist but with a different URL, an error is returned.
@@ -202,6 +235,25 @@ func (self *RemotesController) add() error {
 				HandleConfirm: func(remoteUrl string) error {
 					self.c.LogAction(self.c.Tr.Actions.AddRemote)
 					return self.addAndCheckoutRemote(remoteName, remoteUrl, "")
+				},
+			})
+
+			return nil
+		},
+	})
+
+	return nil
+}
+
+func (self *RemotesController) addPush() error {
+	self.c.Prompt(types.PromptOpts{
+		Title: self.c.Tr.NewPushRemoteName,
+		HandleConfirm: func(pushRemoteName string) error {
+			self.c.Prompt(types.PromptOpts{
+				Title: self.c.Tr.NewPushRemoteUrl,
+				HandleConfirm: func(pushRemoteUrl string) error {
+					self.c.LogAction(self.c.Tr.Actions.AddPushRemote)
+					return self.addPushRemote(pushRemoteName, pushRemoteUrl, "")
 				},
 			})
 
